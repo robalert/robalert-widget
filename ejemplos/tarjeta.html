@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robos en mi provincia · ejemplo con los datos de RobAlert</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 420px; margin: 2rem auto; padding: 0 1rem; }
+  .cifras { display: flex; gap: 1rem; margin: .8rem 0; }
+  .cifras strong { display: block; font-size: 1.6rem; color: #e5383b; }
+  li { margin-bottom: .6rem; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+  <h1 id="titulo">Cargando…</h1>
+  <div class="cifras">
+    <div><strong id="hoy">–</strong>hoy</div>
+    <div><strong id="semana">–</strong>7 días</div>
+    <div><strong id="mes">–</strong>30 días</div>
+  </div>
+  <ul id="lista"></ul>
+  <p><small>Datos de <a id="fuente" href="https://www.robalert.com">RobAlert</a></small></p>
+
+  <script>
+    // Cambia «madrid» por tu provincia (minúsculas, sin tildes, con guiones).
+    const PROVINCIA = 'madrid';
+    const texto = (s) => document.createTextNode(s);
+
+    fetch('https://www.robalert.com/widget/' + PROVINCIA + '?formato=json')
+      .then((r) => r.json())
+      .then((d) => {
+        document.getElementById('titulo').textContent = 'Robos en ' + d.nombre;
+        for (const k of ['hoy', 'semana', 'mes']) document.getElementById(k).textContent = d[k];
+        document.getElementById('fuente').href = 'https://www.robalert.com' + d.ruta;
+        const ul = document.getElementById('lista');
+        for (const r of d.ultimos) {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.append(texto(r.tipo + ' · ' + r.municipio));
+          li.append(b, document.createElement('br'), texto(r.resumen));
+          ul.append(li);
+        }
+      })
+      .catch(() => { document.getElementById('titulo').textContent = 'No se han podido cargar los datos'; });
+  </script>
+</body>
+</html>
